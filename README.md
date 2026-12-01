@@ -2,13 +2,6 @@
 
 Kahoot flood engine. Single-file GitHub Pages deployment.
 
-## Deploy
-
-1. Create a new GitHub repo (can be private)
-2. Upload `index.html` to the root
-3. Go to **Settings → Pages → Source: Deploy from branch → main / root**
-4. Wait ~30 seconds — your site is live at `https://<username>.github.io/<repo>/`
-
 ## Usage
 
 | Field | What it does |
