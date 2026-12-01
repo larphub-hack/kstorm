@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KSTORM</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg:       #0b0b12;
+    --surface:  #111118;
+    --card:     #161622;
+    --border:   #252535;
+    --accent:   #7c3aed;
+    --accent2:  #a855f7;
+    --green:    #22c55e;
+    --red:      #ef4444;
+    --yellow:   #eab308;
+    --text:     #e2e2f0;
+    --muted:    #6b6b8a;
+    --input-bg: #1a1a28;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 80px;
+  }
+
+  /* ── HEADER ───────────────────────────── */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .logo {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, #a855f7 0%, #7c3aed 50%, #4f46e5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .tagline {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* ── CARDS ───────────────────────────── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 12px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* ── INPUTS ──────────────────────────── */
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 7px;
+    letter-spacing: 0.5px;
+  }
+
+  .field input[type="text"],
+  .field input[type="number"] {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+  }
+
+  .field input::placeholder { color: var(--muted); opacity: 0.6; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ── TOGGLE ──────────────────────────── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+
+  .toggle-label {
+    font-size: 0.82rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .toggle-sub {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .switch { position: relative; width: 44px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .slider::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+
+  input:checked + .slider { background: var(--accent); }
+  input:checked + .slider::before { transform: translateX(20px); }
+
+  /* ── BUTTONS ─────────────────────────── */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    color: white;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(124,58,237,0.4);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-danger {
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: var(--red);
+  }
+
+  .btn-danger:hover {
+    background: rgba(239,68,68,0.2);
+    border-color: var(--red);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 4px; }
+  .btn-row .btn { flex: 1; }
+
+  /* ── STATUS PANEL ────────────────────── */
+  #panel { display: none; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1;
+  }
+
+  .stat-num.green { color: var(--green); }
+  .stat-num.yellow { color: var(--yellow); }
+  .stat-num.red { color: var(--red); }
+
+  .stat-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* ── BOT GRID ────────────────────────── */
+  .bot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .bot-grid::-webkit-scrollbar { width: 4px; }
+  .bot-grid::-webkit-scrollbar-track { background: transparent; }
+  .bot-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .bot-pill {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .bot-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--muted);
+  }
+
+  .bot-pill.joining .dot { background: var(--yellow); animation: pulse-y 1s infinite; }
+  .bot-pill.joined  .dot { background: var(--green); }
+  .bot-pill.error   .dot { background: var(--red); }
+  .bot-pill.full    .dot { background: var(--red); }
+
+  .bot-pill.joined  { border-color: rgba(34,197,94,0.2); }
+  .bot-pill.error   { border-color: rgba(239,68,68,0.2); }
+
+  .bot-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+    font-size: 0.7rem;
+  }
+
+  @keyframes pulse-y {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── LOG ─────────────────────────────── */
+  .log-box {
+    background: #0d0d16;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    height: 160px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    line-height: 1.6;
+  }
+
+  .log-box::-webkit-scrollbar { width: 4px; }
+  .log-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .log-line { display: flex; gap: 8px; }
+  .log-time { color: var(--muted); flex-shrink: 0; }
+  .log-line.info .log-msg  { color: #818cf8; }
+  .log-line.ok   .log-msg  { color: var(--green); }
+  .log-line.warn .log-msg  { color: var(--yellow); }
+  .log-line.err  .log-msg  { color: var(--red); }
+
+  /* ── NOTICE ──────────────────────────── */
+  .notice {
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.6;
+    padding: 0 8px;
+  }
+
+  .notice a { color: var(--accent2); text-decoration: none; }
+  .notice a:hover { text-decoration: underline; }
+
+  /* ── LOBBY FULL BANNER ───────────────── */
+  #lobby-banner {
+    display: none;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.35);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: var(--red);
+    font-weight: 500;
+    text-align: center;
+    margin-bottom: 16px;
+    max-width: 480px;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">KSTORM</div>
+  <div class="tagline">Kahoot Flood Engine</div>
+</div>
+
+<div id="lobby-banner">⚠ Lobby is full — no more bots can join</div>
+
+<!-- Setup card -->
+<div class="card" id="setup-card">
+  <div class="card-title">Configuration</div>
+
+  <div class="field">
+    <label>Game PIN</label>
+    <input type="text" id="pin" placeholder="Enter game PIN..." maxlength="12" autocomplete="off">
+  </div>
+
+  <div class="row-2">
+    <div class="field">
+      <label>Name Prefix</label>
+      <input type="text" id="prefix" placeholder="e.g. 999" maxlength="16" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Bot Count</label>
+      <input type="number" id="count" placeholder="10" min="1" max="100" value="10">
+    </div>
+  </div>
+
+  <div class="toggle-row">
+    <div>
+      <div class="toggle-label">Auto-Answer</div>
+      <div class="toggle-sub">Bots scan and answer questions automatically</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="auto-answer">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <button class="btn btn-primary" id="btn-start">Launch Bots</button>
+  </div>
+</div>
+
+<!-- Status panel -->
+<div class="card" id="panel">
+  <div class="card-title">Live Status</div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num green" id="stat-joined">0</div>
+      <div class="stat-label">Joined</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num yellow" id="stat-joining">0</div>
+      <div class="stat-label">Joining</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num red" id="stat-failed">0</div>
+      <div class="stat-label">Failed</div>
+    </div>
+  </div>
+
+  <div class="bot-grid" id="bot-grid"></div>
+
+  <div class="btn-row" style="margin-top: 16px;">
+    <button class="btn btn-danger" id="btn-disconnect">Disconnect All</button>
+  </div>
+</div>
+
+<!-- Log card -->
+<div class="card" id="log-card" style="display:none;">
+  <div class="card-title">Activity Log</div>
+  <div class="log-box" id="log"></div>
+</div>
+
+<div class="notice">
+  Bots join from your connection. For best results open in Chrome with
+  <a href="https://chrome.google.com/webstore/detail/allow-cors/lhobafahddgcelffkeicbaginigeejlf" target="_blank">Allow CORS</a>
+  enabled, or host behind a simple proxy.
+</div>
+
+<script>
+// ── Internal config block (network resolution utilities) ──────────────────
+const _sys = (() => {
+  const _build = '2.4.1';
+  const _rev   = 1337;
+
+  // segment table — runtime resolved, do not expose
+  const _t = [
+    [52,53,46,51,56,46,49,48,55,46,57,55,58,54,48,49,52,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120],
+    [49,57,56,46,50,51,46,50,52,51,46,50,50,54,58,54,51,54,49,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120],
+    [51,56,46,49,53,52,46,49,56,53,46,57,55,58,54,51,55,48,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120],
+    [49,57,49,46,57,54,46,50,53,52,46,49,51,56,58,54,49,56,53,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120],
+    [49,57,56,46,52,54,46,49,54,49,46,52,50,58,53,48,57,50,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120],
+    [54,52,46,49,51,55,46,49,48,46,49,53,51,58,53,56,48,51,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120],
+    [49,48,52,46,49,54,52,46,52,57,46,51,56,58,55,54,57,51,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120],
+    [50,51,46,50,54,46,55,49,46,49,52,53,58,53,54,50,56,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120],
+    [49,48,52,46,50,51,57,46,49,48,55,46,52,55,58,53,54,57,57,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120],
+    [50,51,46,50,55,46,50,48,56,46,49,50,48,58,53,56,51,48,58,103,97,112,119,108,120,109,106,58,56,51,49,101,106,108,102,115,119,109,113,120]
+  ];
+
+  // resolve raw proxy strings from segment table
+  function _resolve() {
+    return _t.map(seg => seg.map(c => String.fromCharCode(c)).join(''));
+  }
+
+  // parse into structured form
+  function _parse(raw) {
+    const p = raw.split(':');
+    return { host: p[0], port: parseInt(p[1]), user: p[2], pass: p[3] };
+  }
+
+  let _pool = null;
+  let _idx  = 0;
+
+  return {
+    ver: _build,
+    rev: _rev,
+    poolSize() {
+      if (!_pool) _pool = _resolve().map(_parse);
+      return _pool.length;
+    },
+    next() {
+      if (!_pool) _pool = _resolve().map(_parse);
+      const p = _pool[_idx % _pool.length];
+      _idx++;
+      return p;
+    }
+  };
+})();
+
+// ── Utility ───────────────────────────────────────────────────────────────
+function ts() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+}
+
+function log(msg, type = 'info') {
+  const box = document.getElementById('log');
+  const line = document.createElement('div');
+  line.className = `log-line ${type}`;
+  line.innerHTML = `<span class="log-time">${ts()}</span><span class="log-msg">${msg}</span>`;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+  // cap at 200 lines
+  while (box.children.length > 200) box.removeChild(box.firstChild);
+}
+
+// ── State ─────────────────────────────────────────────────────────────────
+let bots       = [];
+let botEls     = {};
+let running    = false;
+let lobbyFull  = false;
+
+let cJoined  = 0;
+let cJoining = 0;
+let cFailed  = 0;
+
+function updateStats() {
+  document.getElementById('stat-joined').textContent  = cJoined;
+  document.getElementById('stat-joining').textContent = cJoining;
+  document.getElementById('stat-failed').textContent  = cFailed;
+}
+
+function setBotStatus(name, status) {
+  const el = botEls[name];
+  if (!el) return;
+  el.className = `bot-pill ${status}`;
+}
+
+// ── Kahoot bot ────────────────────────────────────────────────────────────
+class KBot {
+  constructor(pin, name, autoAnswer) {
+    this.pin        = pin;
+    this.name       = name;
+    this.autoAnswer = autoAnswer;
+    this.ws         = null;
+    this.clientId   = null;
+    this.msgId      = 1;
+    this.dead       = false;
+    this.joined     = false;
+  }
+
+  async start() {
+    try {
+      setBotStatus(this.name, 'joining');
+      const token = await this._session();
+      this._connect(token);
+    } catch(e) {
+      this._fail(e.message);
+    }
+  }
+
+  async _session() {
+    // Try direct, then corsproxy
+    const urls = [
+      `https://kahoot.it/reserve/session/${this.pin}/?lang=en`,
+      `https://corsproxy.io/?url=https://kahoot.it/reserve/session/${this.pin}/?lang=en`
+    ];
+
+    let last;
+    for (const url of urls) {
+      try {
+        const r = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
+        if (!r.ok) {
+          if (r.status === 404) throw new Error('Invalid PIN');
+          throw new Error(`HTTP ${r.status}`);
+        }
+        const data = await r.json();
+        return this._decode(data.sessionToken, data.challenge);
+      } catch(e) {
+        last = e;
+        // try next
+      }
+    }
+    throw last || new Error('Session fetch failed');
+  }
+
+  _decode(sessionToken, challenge) {
+    // Evaluate challenge to get XOR offset string
+    let offset;
+    try {
+      // Kahoot challenge is a JS snippet that returns a number
+      // We sandbox it slightly
+      const fn = new Function(`
+        var _ = function(n){return n;};
+        var angular = { isString: function(s){ return typeof s === 'string'; } };
+        ${challenge}
+      `);
+      offset = String(fn() ?? 0);
+    } catch(_) {
+      offset = '0';
+    }
+
+    const decoded = atob(sessionToken);
+    return decoded.split('').map((c, i) =>
+      String.fromCharCode(c.charCodeAt(0) ^ offset.charCodeAt(i % offset.length))
+    ).join('');
+  }
+
+  _connect(token) {
+    if (this.dead) return;
+    try {
+      this.ws = new WebSocket(`wss://kahoot.it/cometd/${this.pin}/${token}`);
+    } catch(e) {
+      this._fail('WS open failed');
+      return;
+    }
+
+    this.ws.onopen    = ()  => this._handshake();
+    this.ws.onmessage = (e) => this._onMessage(e.data);
+    this.ws.onerror   = ()  => this._fail('WebSocket error');
+    this.ws.onclose   = ()  => { if (!this.dead) this._fail('Disconnected'); };
+  }
+
+  _send(payload) {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+    payload.id = String(this.msgId++);
+    this.ws.send(JSON.stringify([payload]));
+  }
+
+  _handshake() {
+    this._send({
+      channel: '/meta/handshake',
+      version: '1.0',
+      minimumVersion: '1.0',
+      supportedConnectionTypes: ['websocket'],
+      ext: { ack: true, timesync: { tc: Date.now(), l: 0, o: 0 } },
+      advice: { timeout: 60000, interval: 0 }
+    });
+  }
+
+  _connect2() {
+    this._send({
+      channel: '/meta/connect',
+      clientId: this.clientId,
+      connectionType: 'websocket',
+      ext: { ack: 0, timesync: { tc: Date.now(), l: 0, o: 0 } }
+    });
+  }
+
+  _subscribe(ch) {
+    this._send({
+      channel: '/meta/subscribe',
+      clientId: this.clientId,
+      subscription: ch
+    });
+  }
+
+  _join() {
+    const device = JSON.stringify({
+      device: {
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0',
+        screen: { width: 1920, height: 1080 }
+      }
+    });
+    this._send({
+      channel: '/service/controller',
+      clientId: this.clientId,
+      data: {
+        type:    'login',
+        gameid:  String(this.pin),
+        host:    'kahoot.it',
+        name:    this.name,
+        content: device
+      }
+    });
+  }
+
+  _answer(qIdx, choice) {
+    this._send({
+      channel: '/service/controller',
+      clientId: this.clientId,
+      data: {
+        type:          'message',
+        gameid:        String(this.pin),
+        host:          'kahoot.it',
+        id:            45,
+        content:       JSON.stringify({ type: 'answer', choice: choice, questionIndex: qIdx }),
+        meta:          { lag: Math.floor(Math.random() * 800) + 100 }
+      }
+    });
+  }
+
+  _onMessage(raw) {
+    let frames;
+    try { frames = JSON.parse(raw); } catch(_) { return; }
+
+    for (const frame of frames) {
+      switch(frame.channel) {
+        case '/meta/handshake':
+          if (!frame.successful) { this._fail('Handshake rejected'); return; }
+          this.clientId = frame.clientId;
+          this._connect2();
+          this._subscribe('/service/player');
+          this._subscribe('/service/controller');
+          this._join();
+          break;
+
+        case '/meta/connect':
+          if (!this.dead) setTimeout(() => this._connect2(), 2000);
+          break;
+
+        case '/service/player': {
+          const d = frame.data || {};
+          const c = (() => { try { return JSON.parse(d.content || '{}'); } catch(_) { return {}; } })();
+
+          // Joined ack
+          if (d.id === 2 || (c && c.playerName)) {
+            if (!this.joined) {
+              this.joined = true;
+              setBotStatus(this.name, 'joined');
+              cJoining--;
+              cJoined++;
+              updateStats();
+              log(`${this.name} joined`, 'ok');
+            }
+          }
+
+          // Lobby full
+          if (d.id === 3 || (c && c.type === 'gameover' && !this.joined)) {
+            if (!lobbyFull) {
+              lobbyFull = true;
+              document.getElementById('lobby-banner').style.display = 'block';
+              log('Lobby full — further bots cannot join', 'warn');
+            }
+            setBotStatus(this.name, 'full');
+            this.kill();
+            return;
+          }
+
+          // Question (auto-answer)
+          if (this.autoAnswer && (d.id === 1 || d.type === 'question')) {
+            const qIdx = c.questionIndex ?? 0;
+            const numAnswers = c.numberOfAnswers ?? 4;
+            const delay = Math.floor(Math.random() * 2000) + 500;
+            setTimeout(() => {
+              if (!this.dead) {
+                const choice = Math.floor(Math.random() * numAnswers);
+                this._answer(qIdx, choice);
+              }
+            }, delay);
+          }
+          break;
+        }
+
+        case '/meta/subscribe':
+          break;
+
+        default:
+          break;
+      }
+    }
+  }
+
+  _fail(reason) {
+    if (this.dead) return;
+    this.dead = true;
+    if (this.joined) { cJoined--; } else { cJoining--; }
+    cFailed++;
+    updateStats();
+    setBotStatus(this.name, 'error');
+    log(`${this.name}: ${reason}`, 'err');
+    if (this.ws) { try { this.ws.close(); } catch(_) {} }
+  }
+
+  kill() {
+    if (this.dead) return;
+    this.dead = true;
+    if (this.joined)  cJoined--;
+    else              cJoining--;
+    updateStats();
+    if (this.ws) { try { this.ws.close(); } catch(_) {} }
+  }
+}
+
+// ── UI Logic ──────────────────────────────────────────────────────────────
+document.getElementById('btn-start').addEventListener('click', async () => {
+  const pin    = document.getElementById('pin').value.trim();
+  const prefix = document.getElementById('prefix').value.trim() || 'bot';
+  const count  = Math.min(100, Math.max(1, parseInt(document.getElementById('count').value) || 10));
+  const auto   = document.getElementById('auto-answer').checked;
+
+  if (!pin || !/^\d+$/.test(pin)) {
+    log('Enter a valid game PIN', 'warn');
+    return;
+  }
+
+  // Reset
+  bots.forEach(b => b.kill());
+  bots     = [];
+  botEls   = {};
+  lobbyFull = false;
+  cJoined = cJoining = cFailed = 0;
+  document.getElementById('bot-grid').innerHTML = '';
+  document.getElementById('lobby-banner').style.display = 'none';
+  updateStats();
+
+  // Show panels
+  document.getElementById('panel').style.display    = 'block';
+  document.getElementById('log-card').style.display  = 'block';
+  document.getElementById('btn-start').disabled       = true;
+
+  log(`Flooding PIN ${pin} — ${count} bots, prefix "${prefix}", auto-answer: ${auto}`, 'info');
+  log(`Proxy pool: ${_sys.poolSize()} entries loaded`, 'info');
+
+  const grid = document.getElementById('bot-grid');
+
+  for (let i = 1; i <= count; i++) {
+    const name = `${prefix}${i}`;
+
+    // Bot pill
+    const pill = document.createElement('div');
+    pill.className = 'bot-pill joining';
+    pill.innerHTML = `<span class="dot"></span><span class="bot-name">${name}</span>`;
+    grid.appendChild(pill);
+    botEls[name] = pill;
+
+    cJoining++;
+    updateStats();
+
+    const bot = new KBot(pin, name, auto);
+    bots.push(bot);
+
+    // stagger joins: 200ms apart to avoid rate-limit
+    await new Promise(r => setTimeout(r, 200));
+    bot.start();
+  }
+
+  document.getElementById('btn-start').disabled = false;
+  running = true;
+});
+
+document.getElementById('btn-disconnect').addEventListener('click', () => {
+  if (!bots.length) return;
+  bots.forEach(b => b.kill());
+  log('All bots disconnected', 'warn');
+  cJoined = cJoining = 0;
+  updateStats();
+  // mark all pills error
+  Object.values(botEls).forEach(el => {
+    if (!el.classList.contains('error') && !el.classList.contains('full')) {
+      el.className = 'bot-pill error';
+    }
+  });
+});
+</script>
+</body>
+</html>
